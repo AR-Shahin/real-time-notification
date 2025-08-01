@@ -22,9 +22,24 @@ php artisan queue:work
 
 ## 📋 How to Test
 
+### Main Dashboard
 1. **Open the main page**: http://localhost:8000
-2. **Trigger events**: Visit http://localhost:8000/admin in another tab
-3. **Watch real-time updates**: Messages will appear instantly on the main page
+2. **Choose a chat system** from the available options
+
+### Admin-User Chat
+1. **Admin Page**: http://localhost:8000/admin-chat
+2. **User Page**: http://localhost:8000/user-chat
+3. Send messages from either page and watch them appear in real-time on both
+
+### Group Chat
+1. **Group Chat**: http://localhost:8000/group-chat
+2. Enter a username when prompted
+3. Open multiple browser tabs/windows with different usernames
+4. Chat with multiple users in real-time
+
+### Test Broadcasting
+1. **Trigger events**: Visit http://localhost:8000/admin
+2. **Watch real-time updates**: Messages will appear instantly on the main page
 
 ## 🔧 Configuration
 

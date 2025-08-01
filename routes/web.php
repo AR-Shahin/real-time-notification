@@ -16,6 +16,11 @@ Route::post('/send-admin-message', [ChatController::class, 'sendAdminMessage']);
 Route::post('/send-user-message', [ChatController::class, 'sendUserMessage']);
 Route::get('/messages', [ChatController::class, 'getMessages']);
 
+// Group chat routes
+Route::get('/group-chat', [ChatController::class, 'groupChat']);
+Route::post('/send-group-message', [ChatController::class, 'sendGroupMessage']);
+Route::get('/group-messages', [ChatController::class, 'getGroupMessages']);
+
 // Original test route (keeping for backwards compatibility)
 Route::get('/admin',function () {
     try {

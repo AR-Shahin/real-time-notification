@@ -22,8 +22,37 @@
                             <div class="alert alert-info">Waiting for messages...</div>
                         </div>
                         <hr>
-                        <p><strong>Instructions:</strong></p>
-                        <p>Visit <a href="/admin" target="_blank">/admin</a> to trigger a message that will appear here in real-time!</p>
+                        <h5>Available Chat Systems:</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Admin-User Chat</h6>
+                                        <p class="small">Private chat between admin and user</p>
+                                        <a href="/admin-chat" class="btn btn-primary btn-sm">Admin Chat</a>
+                                        <a href="/user-chat" class="btn btn-success btn-sm">User Chat</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Group Chat</h6>
+                                        <p class="small">Multi-user public group chat</p>
+                                        <a href="/group-chat" class="btn btn-warning btn-sm">Join Group Chat</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Test Broadcasting</h6>
+                                        <p class="small">Test real-time events</p>
+                                        <a href="/admin" class="btn btn-info btn-sm">Trigger Event</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
