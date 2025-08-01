@@ -1,7 +1,37 @@
 <?php
 
+use App\Http\Controllers\ChatController;
+use App\Events\TestEvent;
 use Illuminate\Support\Facades\Route;
 
+// Original welcome page
 Route::get('/', function () {
     return view('welcome');
+});
+
+// Chat routes
+Route::get('/admin-chat', [ChatController::class, 'adminChat']);
+Route::get('/user-chat', [ChatController::class, 'userChat']);
+Route::post('/send-admin-message', [ChatController::class, 'sendAdminMessage']);
+Route::post('/send-user-message', [ChatController::class, 'sendUserMessage']);
+Route::get('/messages', [ChatController::class, 'getMessages']);
+
+// Original test route (keeping for backwards compatibility)
+Route::get('/admin',function () {
+    try {
+        $message = 'Hello World from Admin Route at ' . now()->format('H:i:s');
+        event(new TestEvent($message));
+        return response()->json([
+            'message' => 'Event broadcasted successfully!', 
+            'status' => 'success',
+            'broadcast_message' => $message,
+            'time' => now()->toDateTimeString()
+        ]);
+    } catch (Exception $e) {
+        return response()->json([
+            'message' => 'Error broadcasting event',
+            'status' => 'error',
+            'error' => $e->getMessage()
+        ], 500);
+    }
 });
