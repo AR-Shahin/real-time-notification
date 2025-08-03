@@ -3,29 +3,39 @@
 namespace App\Http\Controllers;
 
 use App\Models\Message;
-use App\Models\GroupMessage;
 use App\Events\MessageSent;
-use App\Events\GroupMessageSent;
+use App\Models\GroupMessage;
 use Illuminate\Http\Request;
+use App\Events\GroupMessageSent;
+use Illuminate\Support\Facades\Http;
 
 class ChatController extends Controller
 {
     /**
      * Show the admin chat page
      */
-    public function adminChat()
+ public function adminChat()
     {
-        $messages = Message::orderBy('created_at', 'asc')->get();
+        $messages = Message::orderBy('created_at')->get();
         return view('admin-chat', compact('messages'));
     }
 
-    /**
-     * Show the user chat page
-     */
     public function userChat()
     {
-        $messages = Message::orderBy('created_at', 'asc')->get();
+        $messages = Message::orderBy('created_at')->get();
         return view('user-chat', compact('messages'));
+    }
+
+    // API to store message from socket server
+    public function storeMessage(Request $request)
+    {
+        $request->validate([
+            'sender_type' => 'required|in:admin,user',
+            'message' => 'required|string',
+        ]);
+
+        $message = Message::create($request->only('sender_type', 'message'));
+        return response()->json($message);
     }
 
     /**
@@ -42,8 +52,15 @@ class ChatController extends Controller
             'message' => $request->message,
         ]);
 
-        // Broadcast the message
-        event(new MessageSent($message));
+        Http::post('http://localhost:3000/broadcast', [
+            'event' => 'message-sent',
+            'data' => [
+                'sender_type' => 'admin',
+                'message' => $message->message,
+                'formatted_time' => $message->created_at->diffForHumans(),
+            ]
+        ]);
+
 
         return response()->json([
             'success' => true,
@@ -67,7 +84,15 @@ class ChatController extends Controller
         ]);
 
         // Broadcast the message
-        event(new MessageSent($message));
+        Http::post('http://localhost:3000/broadcast', [
+            'event' => 'message-sent',
+            'data' => [
+                'sender_type' => 'admin',
+                'message' => $message->message,
+                'formatted_time' => $message->created_at->diffForHumans(),
+            ]
+        ]);
+
 
         return response()->json([
             'success' => true,
@@ -126,5 +151,26 @@ class ChatController extends Controller
     {
         $messages = GroupMessage::orderBy('created_at', 'asc')->get();
         return response()->json($messages);
+    }
+
+    public function storeFromSocket(Request $request)
+    {
+        $request->validate([
+            'from_id' => 'required|integer',
+            'to_id' => 'required|integer',
+            'sender_type' => 'required|string|in:admin,user',
+            'message' => 'required|string',
+        ]);
+
+        Message::create(
+            [
+            'sender_type' => $request->sender_type,
+            'message' => $request->message,
+            'from_id' => $request->from_id,
+            'to_id' => $request->to_id,
+            ]
+        );
+
+        return response()->json(['status' => 'ok']);
     }
 }

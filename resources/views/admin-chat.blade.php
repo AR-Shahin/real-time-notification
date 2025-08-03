@@ -1,70 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8" />
     <title>Admin Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
 </head>
 <body>
-    <div class="container mt-5">
-        <div class="row">
-            <div class="col-md-8 offset-md-2">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Admin Chat</h3>
-                    </div>
-                    <div class="card-body">
-                        <div id="messages" class="mb-3" style="height: 300px; overflow-y: scroll;">
-                            @foreach($messages as $message)
-                                <div class="alert alert-{{ $message->sender_type == 'admin' ? 'primary' : 'secondary' }}">
-                                    <strong>{{ ucfirst($message->sender_type) }}:</strong> {{ $message->message }}
-                                    <span class="text-muted float-end">{{ $message->created_at->format('H:i') }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                        <form id="admin-form">
-                            <div class="input-group mb-3">
-                                <input type="text" id="admin-message" class="form-control" placeholder="Enter message">
-                                <button class="btn btn-primary" type="submit">Send</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-<script>
-    Pusher.logToConsole = true;
-    var pusher = new Pusher("{{ env('PUSHER_APP_KEY') }}", {
-        cluster: "{{ env('PUSHER_APP_CLUSTER') }}",
-        encrypted: true
-    });
-    var channel = pusher.subscribe('chat-channel');
-    channel.bind('message-sent', function(data) {
-        const messagesContainer = document.getElementById('messages');
-        const messageElement = document.createElement('div');
-        messageElement.className = `alert alert-${data.sender_type === 'admin' ? 'primary' : 'secondary'}`;
-        messageElement.innerHTML = `<strong>${data.sender_type.charAt(0).toUpperCase() + data.sender_type.slice(1)}:</strong> ${data.message}
-            <span class="text-muted float-end">${data.formatted_time}</span>`;
-        messagesContainer.appendChild(messageElement);
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    });
+<div class="container mt-5">
+  <h3>Admin Chat</h3>
 
-    document.getElementById('admin-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const messageInput = document.getElementById('admin-message');
-        axios.post('/send-admin-message', { message: messageInput.value })
-            .then(res => {
-                messageInput.value = '';
-            })
-            .catch(err => {
-                console.error(err);
-            });
-    });
+  <div id="messages" style="height: 400px; overflow-y: auto; background: #eee; padding: 10px; border-radius: 5px;">
+    @foreach($messages as $message)
+      <div style="margin-bottom:10px; max-width: 75%;
+          background: {{ $message->sender_type === 'admin' ? '#0d6efd' : '#6c757d' }};
+          color: white; padding: 10px; border-radius: 10px;
+          align-self: {{ $message->sender_type === 'admin' ? 'flex-end' : 'flex-start' }};
+          ">
+        <strong>{{ ucfirst($message->sender_type) }}</strong>: {{ $message->message }}
+        <div style="font-size: 0.8em; opacity: 0.8;">{{ $message->created_at->format('H:i') }}</div>
+      </div>
+    @endforeach
+  </div>
+
+  <form id="chat-form" style="margin-top: 10px;">
+    <input type="text" id="message-input" class="form-control" placeholder="Type message..." autocomplete="off" />
+    <button class="btn btn-primary mt-2" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+  const socket = io('http://localhost:3000');
+
+  const messagesDiv = document.getElementById('messages');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('message-input');
+
+  function appendMessage(data) {
+    const msgDiv = document.createElement('div');
+    msgDiv.style.marginBottom = '10px';
+    msgDiv.style.maxWidth = '75%';
+    msgDiv.style.color = 'white';
+    msgDiv.style.padding = '10px';
+    msgDiv.style.borderRadius = '10px';
+    msgDiv.style.background = data.sender_type === 'admin' ? '#0d6efd' : '#6c757d';
+    msgDiv.style.alignSelf = data.sender_type === 'admin' ? 'flex-end' : 'flex-start';
+
+    msgDiv.innerHTML = `<strong>${data.sender_type.charAt(0).toUpperCase() + data.sender_type.slice(1)}</strong>: ${data.message}
+      <div style="font-size: 0.8em; opacity: 0.8;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    const data = {
+      sender_type: 'admin',
+      message,
+    };
+
+    socket.emit('send-message', data);
+    input.value = '';
+  });
+
+  socket.on('receive-message', data => {
+    appendMessage(data);
+  });
 </script>
 </body>
 </html>
