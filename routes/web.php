@@ -1,8 +1,9 @@
 <?php
 
-use App\Http\Controllers\ChatController;
 use App\Events\TestEvent;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ChatController;
 
 // Original welcome page
 Route::get('/', function () {
@@ -25,9 +26,24 @@ Route::get('/group-messages', [ChatController::class, 'getGroupMessages']);
 Route::get('/admin',function () {
     try {
         $message = 'Hello World from Admin Route at ' . now()->format('H:i:s');
-        event(new TestEvent($message));
+        //event(new TestEvent($message));
+        Http::post('http://localhost:3000/broadcast', [
+            'event' => 'message',
+            'data' => [
+                'text' => 'Custom admin package!',
+                'from' => 'admin'
+            ]
+        ]);
+        Http::post('http://localhost:3000/broadcast', [
+            'event' => 'custom-event',
+            'data' => [
+                'text' => 'Custom event package!',
+                'from' => 'admin'
+            ]
+        ]);
+
         return response()->json([
-            'message' => 'Event broadcasted successfully!', 
+            'message' => 'Event broadcasted successfully!',
             'status' => 'success',
             'broadcast_message' => $message,
             'time' => now()->toDateTimeString()
@@ -40,3 +56,6 @@ Route::get('/admin',function () {
         ], 500);
     }
 });
+
+
+Route::view("custom-socket",'custom-socket');
